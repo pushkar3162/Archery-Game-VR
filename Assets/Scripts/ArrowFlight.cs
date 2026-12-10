@@ -79,8 +79,29 @@ public class ArrowFlight : MonoBehaviour
         transform.SetPositionAndRotation(hit.point + dir * stickDepth - dir * tipOffset,
                                          Quaternion.LookRotation(dir));
 
+        // hit a bird? stick in it (it falls with the arrow) and give bonus points
+        var bird = hit.collider.GetComponentInParent<Bird>();
+        if (bird != null)
+        {
+            transform.SetParent(bird.transform, true);
+            bird.Hit(hit.point);   // plays its own squawk
+            if (BowGrab.Instance != null && BowGrab.Instance.IsHeld)
+                StartCoroutine(Buzz(BowGrab.Instance.BowHand, 0.5f, 0.08f));
+            return;
+        }
+
+        // hit a menu sign (START, EASY...)? press it and remove the arrow
+        var button = hit.collider.GetComponentInParent<ShootButton>();
+        if (button != null)
+        {
+            button.Press();
+            Destroy(gameObject, 0.3f);
+            return;
+        }
+
         // hit a target? stick to it (so it moves with it) and get the score
         var target = hit.collider.GetComponentInParent<TargetScore>();
+        Sfx.Play(target != null ? "hit_target" : "hit_ground", hit.point, target != null ? 1f : 0.6f);
         if (target != null)
         {
             transform.SetParent(target.transform, true);

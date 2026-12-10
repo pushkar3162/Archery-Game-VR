@@ -103,6 +103,7 @@ public class BowString : MonoBehaviour
         nockedArrow = arrow;
         nockedArrow.transform.SetParent(transform, true);   // arrow follows the bow now
         StartCoroutine(Buzz(hand, 0.5f, 0.05f));            // small click
+        Sfx.Play("nock", nockRest.position, 0.7f);
     }
 
     void Shoot(OVRInput.Controller bowHand)
@@ -112,7 +113,8 @@ public class BowString : MonoBehaviour
 
         // bow acts like a spring (E = 1/2 k x^2) so speed goes up linearly with draw
         Vector3 velocity = transform.forward * maxArrowSpeed * DrawAmount;
-        Debug.Log($"[BowString] Shot: draw {DrawAmount:0.00}, speed {velocity.magnitude:0.0} m/s, aim {transform.forward}");
+        // stronger draw = louder, slightly higher twang
+        Sfx.Play("release", transform.position, 0.5f + 0.5f * DrawAmount, 0.9f + 0.2f * DrawAmount);
 
         var flight = arrow.GetComponent<ArrowFlight>();
         if (flight != null)
